@@ -81,6 +81,9 @@ export const OPEN_COMMAND_PALETTE_HOTKEY: HotkeyDefinition = {
   title: 'Open Command Palette',
 };
 
+/** Mod for the platform's settings chord: Command on macOS, Control elsewhere. */
+export const OPEN_SETTINGS_HOTKEY = hotkey('app', 'openSettings', ['mod+,'], { title: 'Open Preferences' });
+
 /** Set by `PromptTextarea` only while the model reads attention syntax; elsewhere Ctrl+Up/Down edits text. */
 const PROMPT_ATTENTION_TARGET_SELECTOR = 'textarea[data-prompt-attention-target="true"]:not([readonly])';
 
@@ -122,8 +125,7 @@ export const firstPartyHotkeyCatalog: HotkeyDefinition[] = [
   hotkey('app', 'invokeToOtherDestination', ['alt+mod+enter']),
   hotkey('app', 'invokeFront', ['mod+shift+enter']),
   hotkey('app', 'openProjectSwitcher', ['mod+p']),
-  // Use mod for the platform settings chord: Command on macOS, Control elsewhere.
-  hotkey('app', 'openSettings', ['mod+,']),
+  OPEN_SETTINGS_HOTKEY,
   hotkey('app', 'saveLayoutPreset', []),
   hotkey('app', 'selectComposePreset', ['alt+1']),
   hotkey('app', 'selectEditPreset', ['alt+2']),
@@ -141,7 +143,7 @@ export const firstPartyHotkeyCatalog: HotkeyDefinition[] = [
     scope: categoryScopes.workflows,
     title: 'Switch workflow view',
   }),
-  hotkey('app', 'selectModelsTab', ['5'], { title: 'Open Model Manager' }),
+  hotkey('app', 'selectModelsTab', ['5'], { title: 'Open Models' }),
   hotkey('app', 'selectQueueTab', ['6'], { title: 'Open Queue' }),
   hotkey('app', 'openWidgets', [], { title: 'Show widgets' }),
   hotkey('app', 'promptHistoryPrev', ['alt+arrowup']),
@@ -223,7 +225,11 @@ export const firstPartyHotkeyCatalog: HotkeyDefinition[] = [
   hotkey('canvas', 'setZoomTo200Percent', ['mod+2'], { title: 'Zoom to 200%' }),
   hotkey('canvas', 'setZoomTo400Percent', ['mod+3'], { title: 'Zoom to 400%' }),
   hotkey('canvas', 'setZoomTo800Percent', ['mod+4'], { title: 'Zoom to 800%' }),
-  hotkey('workflows', 'addNode', ['shift+a', 'space']),
+  hotkey('workflows', 'addNode', ['shift+a']),
+  hotkey('workflows', 'panTool', ['h']),
+  hotkey('workflows', 'boxSelectTool', ['m']),
+  hotkey('workflows', 'lassoTool', ['l']),
+  hotkey('workflows', 'eraserTool', ['e']),
   hotkey('workflows', 'copySelection', ['mod+c']),
   hotkey('workflows', 'pasteSelection', ['mod+v']),
   hotkey('workflows', 'pasteSelectionWithEdges', ['mod+shift+v']),
