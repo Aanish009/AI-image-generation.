@@ -307,6 +307,27 @@ _TE_PREFIX_RENAMES = (
 )
 
 
+def _rename_te_key(key: str) -> str:
+    for old, new in _TE_PREFIX_RENAMES:
+        if key.startswith(old):
+            return new + key[len(old) :]
+    return key
+
+
+def minimax_h3_text_encoder_key_conversion() -> KeyConversion:
+    """The text encoder checkpoint's conversion for ``SingleFileCheckpoint.recover(..., convert=...)``.
+
+    Renames ``visual.*`` -> ``model.visual.*`` and ``model.*`` -> ``model.language_model.*`` across the state dict,
+    header entries, and popped nvfp4 payloads, leaving ``.comfy_quant`` and ``.weight_scale`` intact in the state
+    dict so ``SingleFileCheckpoint.recover`` extracts int8 markers.
+    """
+    return KeyConversion(
+        state_dict=lambda sd: {_rename_te_key(key): tensor for key, tensor in sd.items()},
+        layers=lambda entries: {_rename_te_key(path): entry for path, entry in entries.items()},
+        payloads=lambda payloads: {_rename_te_key(path): payload for path, payload in payloads.items()},
+    )
+
+
 def convert_minimax_h3_text_encoder_checkpoint(
     state_dict: dict[str, torch.Tensor],
 ) -> tuple[dict[str, torch.Tensor], dict[str, dict[str, Any]]]:
@@ -325,11 +346,7 @@ def convert_minimax_h3_text_encoder_checkpoint(
     markers: dict[str, dict[str, Any]] = {}
 
     for key, tensor in state_dict.items():
-        new_key = key
-        for old, new in _TE_PREFIX_RENAMES:
-            if new_key.startswith(old):
-                new_key = new + new_key[len(old) :]
-                break
+        new_key = _rename_te_key(key)
 
         if new_key.endswith(".comfy_quant"):
             markers[new_key[: -len(".comfy_quant")]] = parse_comfy_quant_marker(tensor)
