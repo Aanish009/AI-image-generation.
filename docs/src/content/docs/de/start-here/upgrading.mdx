@@ -41,7 +41,15 @@ Wenn v7 zum ersten Mal auf einer bestehenden Installation startet, aktualisiert 
 
 Stellen Sie eine Sicherung wieder her, bevor Sie eine ältere Version auf dieser Installation ausführen.
 
+Ein Quellcode-Checkout enthält außerdem `scripts/export_model_records_for_downgrade.py`, das einen Kompatibilitätsexport der Speichereinstellungen erstellt. Beenden Sie Invoke vor dem Ausführen: Das Skript kopiert die SQLite-Datenbank samt Sidecar-Dateien und verweigert den Export, wenn sich die Quelldateien während des Kopierens ändern. Es schreibt in ein neues Verzeichnis, lässt die Quelle unverändert, passt die Modellspeicher-Einstellungen an das Format vor dem Selector an und entfernt `nvfp4_compute` aus der kopierten YAML-Datei. Die Datenbankschema-Migration von v7 wird dadurch nicht rückgängig gemacht; die exportierte Datenbank kann weiterhin nicht von einer älteren Version verwendet werden. Verwenden Sie dafür die oben genannte Sicherung vor v7. Mit `--dry-run` können Sie die Änderungen zuerst prüfen, ohne einen Export zu veröffentlichen.
+
+```bash
+uv run --no-sync python scripts/export_model_records_for_downgrade.py --database "/path/to/root/databases/invokeai.db" --config "/path/to/root/invokeai.yaml" --output "/path/to/new-export" --dry-run
+```
+
 Das Update ändert nur die Datenbank. Ihre Bilder in `outputs/` und Ihre Modelle bleiben unverändert.
+
+**Veröffentlichte skalierte FP8-Checkpoints für Krea-2 und Z-Image.** Bestehende Modelleinträge ohne ausdrückliche `weight_storage`-Auswahl verwenden **Default**, wenn `fp8_storage` fehlt, `null` oder `false` ist. Auf Geräten, die den FP8-Speichertest bestehen, behält **Default** die veröffentlichten Gewichte und Skalierungsfaktoren jetzt auch bei deaktiviertem `fp8_compute` gepackt. Frühere Versionen haben sie beim Laden expandiert, wenn beide FP8-Einstellungen deaktiviert waren. Wählen Sie im Model Manager **Weight Storage** → **Dense**, um das bisherige Ladeverhalten beizubehalten. Eine ausdrückliche `weight_storage`-Auswahl hat Vorrang. Ohne diese Auswahl fordert `fp8_storage: true` für geeignete dichte Gewichte weiterhin die bisherige unskalierte FP8-Umwandlung an. Siehe [Weight Storage](/configuration/optimization/fp8-storage/#checkpoints-that-are-already-fp8).
 
 ## Sicherungen
 
