@@ -361,6 +361,7 @@ class RecoverableInstall:
     source: Any
     access_token: Any
     config_in: Any
+    weight_storage_if_supported: bool
     files: list[Any]
     revision: Optional[str]
     hf_endpoint: Optional[str]
@@ -458,6 +459,7 @@ class InstallStaging:
         download_parts: Iterable[DownloadJob],
         resume_files: Optional[dict[str, dict[str, Any]]],
         recovery_required: bool,
+        weight_storage_if_supported: bool = False,
         revision: Optional[str] = None,
         hf_endpoint: Optional[str] = None,
     ) -> None:
@@ -467,11 +469,17 @@ class InstallStaging:
         files = [part_resume_metadata(part) for part in download_parts]
         if not files and resume_files:
             files.extend(dict(metadata) for metadata in resume_files.values())
+        serialized_config = config_in.model_dump()
+        if config_in.default_settings is not None and "weight_storage" in config_in.default_settings.model_fields_set:
+            serialized_config.setdefault("default_settings", {})["weight_storage"] = (
+                config_in.default_settings.weight_storage
+            )
         marker: dict[str, Any] = {
             "version": INSTALL_MARKER_VERSION,
             "source": str(source),
             "access_token": source.access_token if isinstance(source, (HFModelSource, URLModelSource)) else None,
-            "config_in": config_in.model_dump(),
+            "config_in": serialized_config,
+            "weight_storage_if_supported": weight_storage_if_supported,
             "status": status.value,
             "updated_at": get_iso_timestamp(),
             "files": files,
@@ -848,6 +856,7 @@ class InstallStagingLedger:
                 source=marker.get("source"),
                 access_token=marker.get("access_token"),
                 config_in=marker.get("config_in"),
+                weight_storage_if_supported=marker.get("weight_storage_if_supported") is True,
                 files=[_restored_file_entry(entry) for entry in marker.get("files") or []],
                 revision=_marker_revision(marker),
                 hf_endpoint=_marker_hf_endpoint(marker),
